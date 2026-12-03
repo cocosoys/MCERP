@@ -201,7 +201,8 @@ public class ErpUserServiceImpl implements ErpUserService {
             }
             Long uid = Ids.parse(id);
             ErpUser u = uid == null ? null : DATA.get(ErpUser.class, uid);
-            if (u != null && current != null && u.getUserName().equalsIgnoreCase(current)) {
+            // 精确拼写比较：Admin 与 admin 是不同身份，不应互判为“当前登录账号”
+            if (u != null && current != null && u.getUserName().equals(current)) {
                 return AjaxResult.error(t("mcerp.user.cannot-delete-self", "不能删除当前登录账号"));
             }
             DATA.deleteById(ErpUser.class, uid);

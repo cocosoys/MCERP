@@ -40,8 +40,13 @@ public class ErpDashboardServiceImpl implements ErpDashboardService {
             ModuleItemVO item = new ModuleItemVO();
             item.setId(m.getId());
             item.setName(m.getDisplayName());
+            item.setIcon(m.getIcon());
             item.setType(isMain ? "main" : "addon");
+            item.setDirs(counts[0]);
             item.setMenus(counts[1]);
+            item.setPerms(counts[2]);
+            item.setComponentMode(m.getComponentMode());
+            item.setSortOrder(m.getSortOrder());
             stats.getModuleList().add(item);
         }
         return stats;

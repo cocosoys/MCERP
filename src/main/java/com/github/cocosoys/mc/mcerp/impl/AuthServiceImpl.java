@@ -16,7 +16,6 @@ import com.github.cocosoys.mc.soyshttpovermc.util.AjaxResult;
 import com.github.cocosoys.mc.soyshttpovermc.web.gateway.policy.auth.issuer.CredentialPresentation;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -55,11 +54,12 @@ public class AuthServiceImpl implements AuthService {
     private final Set<String> registeredUsers = new HashSet<>();
 
     private void ensureUserRegistered(String player) {
-        if (!registeredUsers.add(player.toLowerCase())) {
+        // 与 SOYS 身份键一致：玩家名按精确拼写区分（Admin 与 admin 是不同身份）
+        if (!registeredUsers.add(player)) {
             return; // 本进程已登记过
         }
         for (ErpUser u : DATA.select(ErpUser.class)) {
-            if (player.equalsIgnoreCase(u.getUserName())) {
+            if (player.equals(u.getUserName())) {
                 return; // 已存在
             }
         }
@@ -137,8 +137,9 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public ErpUser findUser(String userName) {
+        // 精确拼写匹配：与 SOYS identity_key（UUID 派生，大小写敏感）语义一致
         for (ErpUser u : DATA.select(ErpUser.class)) {
-            if (userName != null && userName.equalsIgnoreCase(u.getUserName())) {
+            if (userName != null && userName.equals(u.getUserName())) {
                 return u;
             }
         }
@@ -146,23 +147,17 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @SuppressWarnings("deprecation") // getOfflinePlayer(String) 已过时（推荐 UUID 重载），
+                                     // 但按名派生与 SOYS IdentityKeys.uuidOfName 同源，有意保留
     public boolean isOp(String player) {
         if (player == null || player.isEmpty()) {
             return false;
         }
-        // 名字大小写不敏感：Minecraft 用户名本身唯一且不分大小写，但离线服 UUID 由名字哈希派生，
-        // "Admin" 与 ops.json 里的 "admin" 会得到不同 UUID，故不能只靠 getOfflinePlayer 的 isOp()。
-        for (OfflinePlayer op : Bukkit.getOperators()) {
-            if (op != null && op.getName() != null && op.getName().equalsIgnoreCase(player)) {
-                return true;
-            }
-        }
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            if (online != null && online.getName().equalsIgnoreCase(player) && online.isOp()) {
-                return true;
-            }
-        }
-        return false;
+        // 与 SOYS core 对齐：统一走 Bukkit 原生派生（getOfflinePlayer(name).getUniqueId()）。
+        // 离线模式 UUID 参与名字哈希、大小写敏感，Admin 与 ops.json 中的 admin 是不同 UUID，
+        // 因此不再把非权威拼写视为 OP——判定口径与网关 PlayerPermissionService 保持一致。
+        OfflinePlayer op = Bukkit.getOfflinePlayer(player);
+        return op != null && op.isOp();
     }
 
     @Override
