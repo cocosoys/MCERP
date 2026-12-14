@@ -153,9 +153,7 @@ INSERT IGNORE INTO erp_dict_data (dict_code, dict_sort, dict_label, dict_value, 
 INSERT IGNORE INTO erp_notice (notice_id, notice_title, notice_type, notice_content, status, create_by, create_time) VALUES
 ('1', '欢迎使用 MCERP 管理系统', '2', '本系统由 SOYSHTTPOverMC 提供登录与会话认证，权限控制采用 SOYS 权限体系（OP 默认拥有全部权限）。游戏内使用 /changepassword 修改 AuthMe 密码。', '0', 'admin', '2026-09-15 00:00:00');
 
--- 用户资料（1 条：内置管理员，与 data/erp_user.yml 对齐；avatar 初始为空）
-INSERT IGNORE INTO erp_user (user_id, user_name, nick_name, email, phonenumber, sex, avatar, status, remark, create_time) VALUES
-('1', 'admin', '管理员', '', '', '0', '', '0', '系统内置管理员（初始数据）', '2026-09-15 00:00:00');
+-- 用户资料：不预置任何账号。OP/玩家首次进入 ERP 时由 ensureUserRegistered 自动登记（user_id 自增）。
 
 -- 菜单（39 条：9 菜单节点 + 30 按钮权限；ID 为自然数，builtin='Y' 标记内置，控制器据此禁止修改/删除）
 INSERT IGNORE INTO erp_menu (menu_id, parent_id, menu_name, order_num, path, component, query, route_name, is_frame, is_cache, menu_type, perms, icon, visible, status, builtin) VALUES
