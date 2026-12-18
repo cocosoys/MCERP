@@ -119,7 +119,20 @@ public class MCERP extends JavaPlugin implements Listener {
         for (McerpExpansion e : exps) {
             added += registry.registerModule(e);
         }
+        syncDeclaredPages(); // 菜单表变化后同步 SOYS 扩展声明页（1.5.2+）
         log.infoT("mcerp.log.rebuild-done", "ERP 模块索引重建完成（移除残留 {0}，新增 {1}）", removed, added);
+    }
+
+    /**
+     * 同步 SOYS 扩展声明页（菜单表驱动的菜单页）：委托宿主扩展按当前 erp_menu 增量刷新。
+     * 宿主扩展尚未注册（未接入 SOYS / 注册失败）时为空操作。
+     * 由 /mcerp reload、/soyshttp reload 与启动后兜底扫描（mcerpReload 通道）调用。
+     */
+    public void syncDeclaredPages() {
+        McErpHostExpansion h = expansion;
+        if (h != null) {
+            h.syncDeclaredPages();
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
