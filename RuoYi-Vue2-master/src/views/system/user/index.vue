@@ -67,7 +67,7 @@
                   <el-button size="mini" type="text" icon="el-icon-delete" :disabled="isCurrentUser(scope.row)" @click="handleDelete(scope.row)">删除</el-button>
                 </span>
               </el-tooltip>
-              <el-dropdown size="mini" @command="(command) => handleCommand(command, scope.row)" v-hasPermi="['mcerp:system:user:resetPwd', 'mcerp:system:user:edit']">
+              <el-dropdown size="mini" @command="(command) => handleCommand(command, scope.row)" v-hasPermi="['mcerp:system:user:edit']">
                 <el-button size="mini" type="text" icon="el-icon-d-arrow-right">更多</el-button>
                 <el-dropdown-menu slot="dropdown">
                   <el-dropdown-item command="handleAuthPerm" icon="el-icon-key" v-hasPermi="['mcerp:system:user:edit']">分配权限</el-dropdown-item>
@@ -101,15 +101,11 @@
             </el-form-item>
           </el-col>
         </el-row>
+        <!-- 密码不纳入 ERP 用户表单：后端 ErpUser 无 password 字段，登录密码统一由游戏内 AuthMe /changepassword 管理 -->
         <el-row>
           <el-col :span="12">
             <el-form-item v-if="form.userId == undefined" label="用户名称" prop="userName">
               <el-input v-model="form.userName" placeholder="请输入用户名称" maxlength="30" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item v-if="form.userId == undefined" label="用户密码" prop="password" :rules="pwdValidator">
-              <el-input v-model="form.password" placeholder="请输入用户密码" type="password" maxlength="20" show-password />
             </el-form-item>
           </el-col>
         </el-row>
@@ -176,11 +172,9 @@
 <script>
 import { listUser, getUser, delUser, addUser, updateUser, changeUserStatus, getAuthRole, saveUserPerms } from "@/api/system/user"
 import UserViewDrawer from "./view"
-import passwordRule from "@/utils/passwordRule"
 
 export default {
   name: "User",
-  mixins: [passwordRule],
   dicts: ['sys_normal_disable', 'sys_user_sex'],
   components: { UserViewDrawer },
   data() {
@@ -211,8 +205,6 @@ export default {
       title: "",
       // 是否显示弹出层
       open: false,
-      // 默认密码
-      initPassword: undefined,
       // 日期范围
       dateRange: [],
       // 表单参数
@@ -280,9 +272,6 @@ export default {
   },
   created() {
     this.getList()
-    this.getConfigKey("sys.user.initPassword").then(response => {
-      this.initPassword = response.msg
-    })
   },
   methods: {
     /** 是否为当前登录账号（按 userName 精确拼写比较，与后端自删校验一致） */
@@ -321,7 +310,6 @@ export default {
         userId: undefined,
         userName: undefined,
         nickName: undefined,
-        password: undefined,
         phonenumber: undefined,
         email: undefined,
         sex: undefined,
@@ -363,18 +351,16 @@ export default {
       getUser().then(response => {
         this.open = true
         this.title = "添加用户"
-        this.form.password = this.initPassword
       })
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
       this.reset()
-      const userId = row.userId || this.ids
+      const userId = (row && row.userId) || this.ids
       getUser(userId).then(response => {
         this.form = response.data
         this.open = true
         this.title = "修改用户"
-        this.form.password = ""
       })
     },
     /** 分配权限操作：菜单树勾选（后端 menuTree），回显已分配 perms，保存写 SOYS 本地权限存储 */

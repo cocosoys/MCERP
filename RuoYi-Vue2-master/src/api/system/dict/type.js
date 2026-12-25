@@ -26,10 +26,10 @@ export function addType(data) {
   })
 }
 
-// 修改字典类型
+// 修改字典类型（后端 PUT /system/dict/type/{dictId}）
 export function updateType(data) {
   return request({
-    url: '/system/dict/type',
+    url: '/system/dict/type/' + data.dictId,
     method: 'put',
     data: data
   })
@@ -43,11 +43,11 @@ export function delType(dictId) {
   })
 }
 
-// 刷新字典缓存
+// 刷新字典缓存（后端 GET /system/dict/type/refreshCache；DELETE 会命中 /{dictIds} 删除路由）
 export function refreshCache() {
   return request({
     url: '/system/dict/type/refreshCache',
-    method: 'delete'
+    method: 'get'
   })
 }
 

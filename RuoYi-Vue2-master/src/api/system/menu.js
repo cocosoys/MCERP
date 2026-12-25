@@ -42,10 +42,10 @@ export function addMenu(data) {
   })
 }
 
-// 修改菜单
+// 修改菜单（后端 PUT /system/menu/{menuId}）
 export function updateMenu(data) {
   return request({
-    url: '/system/menu',
+    url: '/system/menu/' + data.menuId,
     method: 'put',
     data: data
   })

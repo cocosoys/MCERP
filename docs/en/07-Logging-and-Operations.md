@@ -85,17 +85,18 @@ Each `erp_logininfor` row:
 # backend
 cd .\MCERP-master
 mvn -o clean package -DskipTests
-Copy-Item target\MCERP-1.0-SNAPSHOT.jar <server dir>\plugins\ -Force
+Copy-Item target\MCERP-1.5.2.jar <server dir>\plugins\ -Force
 
 # after frontend changes
 cd RuoYi-Vue2-master
 npm run build:prod
+Remove-Item ..\src\main\resources\dist\* -Recurse -Force -ErrorAction SilentlyContinue
 Copy-Item dist\* ..\src\main\resources\dist\ -Recurse -Force
 cd .. && mvn -o clean package -DskipTests
 ```
 
 > After changing the **main plugin** (SOYSHTTPOverMC), rebuild its jar first
-> (`core/target/SOYSHTTPOverMC-1_12-1.4.0.jar`), replace it under the server `plugins/`,
+> (`core/target/SOYSHTTPOverMC-1_12-1.5.2.jar`), replace it under the server `plugins/`,
 > then rebuild MCERP (its `pom.xml` systemPath references the main plugin jar).
 
 ## 5. Troubleshooting

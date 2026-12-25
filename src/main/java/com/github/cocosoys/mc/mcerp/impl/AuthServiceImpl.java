@@ -84,8 +84,8 @@ public class AuthServiceImpl implements AuthService {
         if (soys == null || soys.getCombinedPermissionService() == null) {
             return true; // SOYS 未就绪时不阻断
         }
-        // OP 全放行前先做名字大小写归一：离线服 UUID 由名字哈希派生，"Admin" 与 "admin"
-        // 会落到不同 UUID，直接交给 SOYS 判定会得到"无权限"，导致注册模块整片消失。
+        // OP 全放行：isOp 按 Bukkit 离线模式精确 UUID 判定（名字大小写敏感，"Admin" 与 "admin" 是不同身份），
+        // 与 SOYS 网关 PlayerPermissionService 口径一致，不做名字大小写归一。
         if (isOp(playerOf(credential))) {
             return true;
         }

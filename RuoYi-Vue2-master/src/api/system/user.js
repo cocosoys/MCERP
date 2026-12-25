@@ -27,10 +27,10 @@ export function addUser(data) {
   })
 }
 
-// 修改用户
+// 修改用户（后端 PUT /system/user/{userId}，路径参数必填）
 export function updateUser(data) {
   return request({
-    url: '/system/user',
+    url: '/system/user/' + data.userId,
     method: 'put',
     data: data
   })
@@ -41,19 +41,6 @@ export function delUser(userId) {
   return request({
     url: '/system/user/' + userId,
     method: 'delete'
-  })
-}
-
-// 用户密码重置
-export function resetUserPwd(userId, password) {
-  const data = {
-    userId,
-    password
-  }
-  return request({
-    url: '/system/user/resetPwd',
-    method: 'put',
-    data: data
   })
 }
 
@@ -82,19 +69,6 @@ export function getUserProfile() {
 export function updateUserProfile(data) {
   return request({
     url: '/system/user/profile',
-    method: 'put',
-    data: data
-  })
-}
-
-// 用户密码重置
-export function updateUserPwd(oldPassword, newPassword) {
-  const data = {
-    oldPassword,
-    newPassword
-  }
-  return request({
-    url: '/system/user/profile/updatePwd',
     method: 'put',
     data: data
   })

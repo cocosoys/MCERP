@@ -34,10 +34,10 @@ export function addData(data) {
   })
 }
 
-// 修改字典数据
+// 修改字典数据（后端 PUT /system/dict/data/{dictCode}）
 export function updateData(data) {
   return request({
-    url: '/system/dict/data',
+    url: '/system/dict/data/' + data.dictCode,
     method: 'put',
     data: data
   })

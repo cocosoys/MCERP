@@ -179,9 +179,9 @@ sub-app pages keep Element UI 2's light theme.
 * **Standalone sub-app access**: add `class="mc-themed"` to `<html>` in `index.html` and
   `<link rel="stylesheet" href="/web/plugins/MCERP/styles/mc-theme.css">` — same file works, but requires MCERP to be
   installed and enabled (if missing, the theme silently does not apply and the page itself still works).
-* **Maintenance**: keep `public/styles/mc-theme.css` in sync with host `mc-theme.scss`. `RuoYi-Vue2-master` is ignored
-  by the repo `.gitignore`, so the source lives only in the local frontend project while the committed artifact is
-  `src/main/resources/dist/styles/mc-theme.css`. Inside the theme CSS `url()` must be `data:` or absolute
+* **Maintenance**: keep `public/styles/mc-theme.css` in sync with host `mc-theme.scss`. The frontend source in
+  `RuoYi-Vue2-master/` is tracked in Git (the repo `.gitignore` only ignores `node_modules/` and `dist/`); commit both
+  the theme source changes and the rebuilt `src/main/resources/dist` artifacts. Inside the theme CSS `url()` must be `data:` or absolute
   (wujie's `cssLoader` resolves relative URLs against the sub-app URL).
 * **Deployment**: earlier builds shipped `mc-theme.css` under SOYS `/common/`; it now lives in MCERP. Make sure any stale
   `plugins/SOYSHTTPOverMC/dist/common/mc-theme.css` on existing servers is removed (`ConfigManager.extractWebResources`

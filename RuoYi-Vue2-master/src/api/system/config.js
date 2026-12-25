@@ -34,10 +34,10 @@ export function addConfig(data) {
   })
 }
 
-// 修改参数配置
+// 修改参数配置（后端 PUT /system/config/{configId}）
 export function updateConfig(data) {
   return request({
-    url: '/system/config',
+    url: '/system/config/' + data.configId,
     method: 'put',
     data: data
   })
@@ -51,10 +51,10 @@ export function delConfig(configId) {
   })
 }
 
-// 刷新参数缓存
+// 刷新参数缓存（后端 GET /system/config/refreshCache；DELETE 会命中 /{configIds} 删除路由）
 export function refreshCache() {
   return request({
     url: '/system/config/refreshCache',
-    method: 'delete'
+    method: 'get'
   })
 }

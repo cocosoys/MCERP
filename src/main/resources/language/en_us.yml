@@ -117,6 +117,7 @@ mcerp.cmd.reloaded: '§a[MCERP] Registry reloaded'
 mcerp.cmd.module-count: '§a[MCERP] Registered modules ({0}):'
 mcerp.cmd.module-item: '§7  - §f{0} §8({1})'
 mcerp.cmd.usage: '§a[MCERP] Usage: /mcerp reload | /mcerp list'
+mcerp.cmd.no-permission: '§c[MCERP] You do not have permission to execute this command (requires mcerp.admin)'
 
 # ---------- Server log ----------
 mcerp.log.plugin-disabled: disabled

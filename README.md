@@ -16,9 +16,9 @@ MCERP 是一个运行于 Spigot 1.12.2 之上的 Minecraft 服务器 ERP 后台�
 
 ## 快速开始
 
-前置要求：Spigot 1.12.2 服务端 + [SOYSHTTPOverMC](https://github.com/cocosoys)（版本 ≥ 1.4.0）。
+前置要求：Spigot 1.12.2 服务端 + [SOYSHTTPOverMC](https://github.com/cocosoys)（版本 ≥ 1.5.2）。
 
-1. 构建后端：`mvn -o clean package -DskipTests`（产物 `target/MCERP-1.0-SNAPSHOT.jar`）；
+1. 构建后端：`mvn clean install -DskipTests`（产物 `target/MCERP-1.5.2.jar`，并刷新本地 Maven 仓供兄弟模块编译依赖）；
 2. 复制 jar 到服务端 `plugins/`，重启服务器；
 3. 浏览器访问 `https://<host>:<port>/web/plugins/MCERP/index`（默认测试服 `https://localhost:25565/web/plugins/MCERP/index`）。
 
@@ -62,13 +62,13 @@ MCERP/
 │   ├── i18n/McerpI18n.java        # i18n 门面（注册语言包到主插件）
 │   └── util/                       # Ids / NameSafe 工具类
 ├── src/main/resources/
-│   ├── plugin.yml                 # 插件清单（权限声明）
+│   ├── plugin.yml                 # 插件清单（mcerp.admin 与 mcerp:* 权限声明）
 │   ├── data/*.yml                 # YAML 存储模式初始化数据（8 表）
 │   ├── sql/mcerp-init.sql         # SQL 存储模式初始化脚本
 │   ├── language/zh_cn.yml         # 中文语言包
 │   └── dist/                      # 前端构建产物（含 __SOYS_CONTEXT__.js 契约）
-├── RuoYi-Vue2-master/             # 前端工程（npm run build:prod → dist 同步）
-└── pom.xml                        # Maven 构建（依赖主插件 1.4.0 jar）
+├── RuoYi-Vue2-master/             # 前端工程（源码已纳入 Git，仅忽略 node_modules/ 与 dist/；npm run build:prod → 同步至 resources/dist）
+└── pom.xml                        # Maven 构建（soys.version=1.5.2，version=1.5.2）
 ```
 
 ## 相关项目

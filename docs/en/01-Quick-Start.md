@@ -7,12 +7,12 @@ This guide covers deploying MCERP from scratch: requirements, backend build, fro
 | Item | Requirement |
 | --- | --- |
 | Server | Spigot 1.12.2 (CraftBukkit 1.12.2-R0.1-SNAPSHOT) |
-| Main plugin | SOYSHTTPOverMC ≥ 1.4.0 (`depend: [SOYSHTTPOverMC]`, must be present in `plugins/` first) |
+| Main plugin | SOYSHTTPOverMC ≥ 1.5.2 (`depend: [SOYSHTTPOverMC]`, must be present in `plugins/` first) |
 | JDK | 8 |
 | Build | Maven 3.x (backend); Node.js + npm (frontend, optional) |
 
 > MCERP references the main plugin artifact directly via `systemPath` in `pom.xml`:
-> `../SOYSHTTPOverMC/core/target/SOYSHTTPOverMC-1_12-1.4.0.jar`.
+> `../SOYSHTTPOverMC/core/target/SOYSHTTPOverMC-1_12-1.5.2.jar`.
 > So the main plugin sources must live beside MCERP (both under `plugins/spigot/1.12.2/`), and the main plugin jar must be built.
 
 ## 2. Backend build
@@ -25,7 +25,7 @@ mvn -o clean package -DskipTests
 > ⚠️ Always use `clean`. Maven incremental compilation may reuse stale broken classes
 > (e.g. `log cannot be resolved` at runtime). `clean` forces a full rebuild.
 
-Output: `target/MCERP-1.0-SNAPSHOT.jar`.
+Output: `target/MCERP-1.5.2.jar`.
 
 ## 3. Frontend build (only after frontend changes)
 
@@ -37,9 +37,10 @@ npm install          # first time
 npm run build:prod
 ```
 
-Sync the `dist/` output **fully** into the backend resources:
+Sync the `dist/` output **fully** into the backend resources (clean stale hashed bundles first):
 
 ```powershell
+Remove-Item ..\src\main\resources\dist\* -Recurse -Force -ErrorAction SilentlyContinue
 Copy-Item dist\* ..\src\main\resources\dist\ -Recurse -Force
 ```
 
@@ -54,7 +55,7 @@ Then rerun step 2 to package the new frontend into the jar.
 1. Copy the jar into the server plugin folder:
 
    ```powershell
-   Copy-Item target\MCERP-1.0-SNAPSHOT.jar plugins\ -Force
+   Copy-Item target\MCERP-1.5.2.jar plugins\ -Force
    ```
 
 2. Restart the server (stop the old process, then start again):

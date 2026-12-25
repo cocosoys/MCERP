@@ -62,10 +62,11 @@ export default {
     }
   },
   created() {
+    // 仅放行实际存在的页签：密码由游戏内 AuthMe 管理，没有 resetPwd 页签，
+    // 若依遗留跳转 activeTab='resetPwd' 若直接赋值会导致 el-tabs 无选中页、内容空白
+    const validTabs = ["userinfo"]
     const activeTab = this.$route.params && this.$route.params.activeTab
-    if (activeTab) {
-      this.selectedTab = activeTab
-    }
+    this.selectedTab = validTabs.indexOf(activeTab) !== -1 ? activeTab : "userinfo"
     this.getUser()
   },
   methods: {

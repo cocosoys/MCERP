@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * MCERP — 统一 ERP 后台中控（Spigot 1.12.2，软依赖 SOYSHTTPOverMC）。
+ * MCERP — 统一 ERP 后台中控（Spigot 1.12.2，硬依赖 SOYSHTTPOverMC，plugin.yml depend）。
  * <ul>
  *   <li>复用 dist 内 RuoYi-Vue 前端（登录/主题/iframe 原生支持）</li>
  *   <li>后端：SOYS 注解式 API（控制器 registerController 正常登记 → 自动补 /api/plugins/MCERP 前缀；
@@ -144,8 +144,13 @@ public class MCERP extends JavaPlugin implements Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        // 与 plugin.yml commands.mcerp.permission 双保险：插件权限设置关闭命令节点时仍拒绝越权调用
+        if (!sender.hasPermission("mcerp.admin")) {
+            sender.sendMessage(McerpI18n.t("mcerp.cmd.no-permission", "§c[MCERP] 你没有权限执行此指令（需要 mcerp.admin）"));
+            return true;
+        }
         if (args.length > 0 && "reload".equalsIgnoreCase(args[0])) {
-            mcerpReload(); // 以 SoysExpansion.REGISTERED 为准重建（清理残留 + 补登记），已无本地化文件可重载
+            mcerpReload(); // 以 SoysExpansion.REGISTERED 为准重建模块索引，并同步刷新扩展声明页
             sender.sendMessage(McerpI18n.t("mcerp.cmd.reloaded", "§a[MCERP] 注册中心已重载"));
             return true;
         }
