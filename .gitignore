@@ -1,6 +1,7 @@
 .idea/
 target/
 *.log
-RuoYi-Vue2-master/
+RuoYi-Vue2-master/node_modules/
+RuoYi-Vue2-master/dist/
 .trae/
 .workbuddy/

@@ -144,7 +144,48 @@ Key points:
 
 Inside the shadowRoot, element-ui popper positioning can break (e.g. dropdowns jumping to the top-left).
 
-Fix direction: inject plugins (global CSS/JS) into the wujie config in `WujieLink` to fix popper anchoring.
+The actual fix lives in the **sub-app** `src/main.js` (`isWujie = !!window.__POWERED_BY_WUJIE__` branch): it walks the
+registered Element components and sets `popperAppendToBody: false` on `ElSelect` / `ElAutocomplete`,
+`appendToBody: false` on `ElDatePicker` / `ElTimePicker` / `ElCascader`, plus
+`popperOptions.default = () => ({ gpuAcceleration: false, forceAbsolute: true })`.
+
+> Historical note: `WujieLink`'s `wujiePlugins` used to return `{ script: '...' }`, but wujie 1.0.23 plugins only
+> recognise `htmlLoader / jsBeforeLoaders / jsAfterLoaders / cssBeforeLoaders / cssAfterLoaders` — there is no
+> `script` key, so that code never ran and has been removed. The host `wujiePlugins` now only injects the theme CSS (4.4.1).
+
+### 4.4.1 Unified MC dark-slab theme for wujie sub-apps (MCERP `styles/mc-theme.css`)
+
+**Problem**: the host MC theme lives in `src/assets/styles/mc-theme.scss` scoped to `body.mc-themed`; wujie 1.0.23 renders
+sub-apps in a Shadow DOM (`<wujie-app>` + `attachShadow`), so host document CSS cannot cross the shadow boundary and
+sub-app pages keep Element UI 2's light theme.
+
+**Solution** (host pushes its own sub-app theme CSS):
+
+* **Theme asset**: `RuoYi-Vue2-master/public/styles/mc-theme.css`, copied verbatim by Vue CLI on build to
+  `src/main/resources/dist/styles/mc-theme.css` (packed into the MCERP jar and registered as
+  `/web/plugins/MCERP/styles/mc-theme.css`, `Cache-Control: public, max-age=300`; SOYS registers every file under
+  `resourceRoot = "dist"` automatically, no Java change needed).
+  Same tokens/controls as host `mc-theme.scss` (`--mc-*` tokens, Element base controls, pagination/table/dialog/select/date panels)
+  plus sub-app fallbacks: transparent page base and `.pagination-container`, input hover/focus borders, `el-loading-mask`,
+  `el-alert` (info/success/warning/error), `el-popover` / `el-notification` / `el-divider`, and custom `cfg-*` / `eula-text` cards.
+  Every rule is prefixed with `:is(html.mc-themed, :host(.mc-themed))`.
+* **Host injection**: `WujieLink` returns
+  `wujiePlugins = [{ cssAfterLoaders: [{ src: (process.env.BASE_URL || '/') + 'styles/mc-theme.css' }] }]`
+  (production `BASE_URL = /web/plugins/MCERP/`, final URL `/web/plugins/MCERP/styles/mc-theme.css`);
+  wujie appends it to the shadowRoot `<html>` after the sub-app's own styles (absolute fetch, independent of sub-app publicPath).
+* **Live switch**: `WujieLink` derives `isMc = themeStyle !== 'classic'` from the settings store and toggles `mc-themed`
+  on `<wujie-app>`; a `MutationObserver` on `this.$el` keeps it applied as wujie inserts/rebuilds `<wujie-app>`
+  (`beforeDestroy` disconnects). Switching themes does not reload the sub-app (wujie-vue2 only restarts on `name + url`).
+* **Standalone sub-app access**: add `class="mc-themed"` to `<html>` in `index.html` and
+  `<link rel="stylesheet" href="/web/plugins/MCERP/styles/mc-theme.css">` — same file works, but requires MCERP to be
+  installed and enabled (if missing, the theme silently does not apply and the page itself still works).
+* **Maintenance**: keep `public/styles/mc-theme.css` in sync with host `mc-theme.scss`. `RuoYi-Vue2-master` is ignored
+  by the repo `.gitignore`, so the source lives only in the local frontend project while the committed artifact is
+  `src/main/resources/dist/styles/mc-theme.css`. Inside the theme CSS `url()` must be `data:` or absolute
+  (wujie's `cssLoader` resolves relative URLs against the sub-app URL).
+* **Deployment**: earlier builds shipped `mc-theme.css` under SOYS `/common/`; it now lives in MCERP. Make sure any stale
+  `plugins/SOYSHTTPOverMC/dist/common/mc-theme.css` on existing servers is removed (`ConfigManager.extractWebResources`
+  only extracts missing files and never deletes stale ones).
 
 ### 4.5 Turning wujie URL sync off (`:sync="false"`)
 
